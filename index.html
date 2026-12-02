@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Video Upload Website</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #101827;
+            color: white;
+        }
+
+        header {
+            background: #080e19;
+            padding: 25px;
+            text-align: center;
+        }
+
+        header h1 {
+            color: #38bdf8;
+        }
+
+        nav {
+            background: #172338;
+            padding: 18px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 15px;
+        }
+
+        nav a:hover {
+            color: #38bdf8;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        h2 {
+            color: #38bdf8;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .upload-box {
+            background: #172338;
+            padding: 35px;
+            text-align: center;
+            border: 2px dashed #38bdf8;
+            border-radius: 15px;
+        }
+
+        input[type="file"] {
+            margin: 20px;
+            max-width: 100%;
+        }
+
+        button {
+            background: #0284c7;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #0369a1;
+        }
+
+        .video-card {
+            background: #172338;
+            padding: 15px;
+            margin-top: 25px;
+            border-radius: 12px;
+        }
+
+        video {
+            width: 100%;
+            max-height: 450px;
+            border-radius: 10px;
+            background: black;
+            margin-top: 10px;
+        }
+
+        .video-title {
+            margin-top: 10px;
+            overflow-wrap: anywhere;
+            font-weight: bold;
+        }
+
+        .delete-btn {
+            background: #dc2626;
+        }
+
+        .delete-btn:hover {
+            background: #991b1b;
+        }
+
+        #message {
+            text-align: center;
+            margin-top: 15px;
+            color: #38bdf8;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            background: #080e19;
+            color: #94a3b8;
+            margin-top: 50px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>MY VIDEO WEBSITE</h1>
+    <p>Upload and Watch Your Favorite Videos</p>
+</header>
+
+<nav>
+    <a href="#">Home</a>
+    <a href="#upload">Upload Video</a>
+    <a href="#library">My Videos</a>
+</nav>
+
+<div class="container" id="upload">
+
+    <h2>UPLOAD YOUR VIDEO</h2>
+
+    <div class="upload-box">
+
+        <h3>Select a Video From Your Device</h3>
+
+        <input
+            type="file"
+            id="videoInput"
+            accept="video/*"
+            multiple
+        >
+
+        <br>
+
+        <button onclick="uploadVideos()">
+            UPLOAD VIDEO
+        </button>
+
+        <p id="message"></p>
+
+    </div>
+
+</div>
+
+<div class="container" id="library">
+
+    <h2>MY VIDEO LIBRARY</h2>
+
+    <div id="videoList">
+        <p style="text-align:center;">
+            No videos uploaded yet.
+        </p>
+    </div>
+
+</div>
+
+<footer>
+    <p>© 2026 My Video Website</p>
+</footer>
+
+<script>
+
+    let videos = [];
+
+    function uploadVideos() {
+
+        const input = document.getElementById("videoInput");
+        const message = document.getElementById("message");
+
+        const files = Array.from(input.files);
+
+        if (files.length === 0) {
+            message.textContent = "Please select a video first!";
+            return;
+        }
+
+        const validFiles = files.filter(file =>
+            file.type.startsWith("video/")
+        );
+
+        if (validFiles.length === 0) {
+            message.textContent = "Please select valid video files.";
+            return;
+        }
+
+        validFiles.forEach(file => {
+
+            const videoURL = URL.createObjectURL(file);
+
+            videos.push({
+                name: file.name,
+                url: videoURL
+            });
+
+        });
+
+        displayVideos();
+
+        message.textContent = "Video uploaded successfully!";
+
+        input.value = "";
+    }
+
+    function displayVideos() {
+
+        const videoList = document.getElementById("videoList");
+
+        videoList.innerHTML = "";
+
+        videos.forEach((video, index) => {
+
+            const card = document.createElement("div");
+            card.className = "video-card";
+
+            const title = document.createElement("p");
+            title.className = "video-title";
+            title.textContent = video.name;
+
+            const player = document.createElement("video");
+            player.src = video.url;
+            player.controls = true;
+            player.preload = "metadata";
+
+            const deleteButton = document.createElement("button");
+            deleteButton.className = "delete-btn";
+            deleteButton.textContent = "DELETE VIDEO";
+
+            deleteButton.onclick = function() {
+                URL.revokeObjectURL(videos[index].url);
+                videos.splice(index, 1);
+                displayVideos();
+            };
+
+            card.appendChild(title);
+            card.appendChild(player);
+            card.appendChild(deleteButton);
+
+            videoList.appendChild(card);
+
+        });
+
+        if (videos.length === 0) {
+            videoList.innerHTML =
+                '<p style="text-align:center;">No videos uploaded yet.</p>';
+        }
+    }
+
+</script>
+
+</body>
+</html>
